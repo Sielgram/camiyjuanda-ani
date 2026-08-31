@@ -1,0 +1,124 @@
+/* ==========================================================================
+   RESET.CSS
+   ==========================================================================
+   Normaliza los estilos por defecto del navegador para que el sitio se
+   vea igual en Chrome, Safari, Firefox, etc. No contiene ningún estilo
+   "de diseño" (colores, tipografías) — solo neutraliza comportamientos
+   por defecto del navegador.
+   ========================================================================== */
+
+/* Incluir bordes y padding dentro del ancho/alto declarado de cada
+   elemento. Esto evita sorpresas al calcular tamaños con padding. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Evita que el tamaño de fuente cambie automáticamente al rotar el
+   dispositivo en mobile (comportamiento raro de Safari en iOS). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Scroll suave nativo para los enlaces internos (ej. indicador de scroll) */
+  scroll-behavior: smooth;
+}
+
+/* Altura completa y fuente base heredable por toda la página */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Evita el "rebote" de scroll horizontal accidental en mobile */
+  overflow-x: hidden;
+}
+
+/* Imágenes y medios responsivos por defecto */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Los inputs y botones no heredan la tipografía por defecto en todos
+   los navegadores — forzamos que sí lo hagan para mantener consistencia
+   visual (importante para el input oculto del código y el botón mezclar) */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Quita el estilo azul/subrayado por defecto de los enlaces (el sitio
+   no usa enlaces de navegación tradicionales, pero por si acaso) */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Las listas no llevan viñetas por defecto — el sitio no usa listas
+   visibles, pero se deja normalizado por consistencia */
+ul,
+ol {
+  list-style: none;
+}
+
+/* Los botones no heredan el estilo nativo del sistema operativo */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Quita el contorno azul nativo al enfocar con teclado/tap, ya que
+   cada componente interactivo del sitio define su propio estado de
+   foco de forma personalizada (accesible pero coherente con el diseño) */
+:focus {
+  outline: none;
+}
+
+/* Restaura un indicador de foco visible SOLO cuando se navega con
+   teclado (Tab), para no perder accesibilidad. Los navegadores modernos
+   soportan :focus-visible para este propósito. */
+:focus-visible {
+  outline: 2px solid var(--color-marron-claro);
+  outline-offset: 2px;
+}
+
+/* Los elementos ocultos con el atributo [hidden] deben respetar ese
+   estado incluso si alguna regla de CSS más adelante usa display:flex
+   o display:grid sobre la misma clase (evita bugs de pantallas que
+   "aparecen" antes de tiempo durante el flujo de carga/código/puzzle) */
+[hidden] {
+  display: none !important;
+}
+
+/* Respeta la preferencia de accesibilidad del sistema operativo para
+   reducir animaciones. Si Cami tiene esta opción activada en su
+   dispositivo, todas las animaciones del sitio se vuelven casi
+   instantáneas en vez de forzarla a ver movimiento que le incomode. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

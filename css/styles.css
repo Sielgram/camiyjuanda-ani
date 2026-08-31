@@ -1,0 +1,1079 @@
+@charset "UTF-8";
+/* ==========================================================================
+   STYLES.CSS
+   ==========================================================================
+   Estilos visuales generales de todo el sitio. Mobile first: todo lo
+   que se ve aquí es la base para celular; responsive.css se encarga
+   de adaptar tamaños y disposición para tablet y escritorio.
+
+   Usa exclusivamente las variables de variables.css — ningún color,
+   tamaño o espaciado "suelto" se escribe directamente aquí.
+
+   Índice de este archivo:
+   1. Base y layout general
+   2. Componentes compartidos (botones, nubes, huellas, lightbox)
+   3. Pantalla de carga
+   4. Pantalla de código
+   5. Pantalla de puzzle
+   6. Landing — Hero
+   7. Landing — Contador
+   8. Landing — Collage
+   9. Landing — Carta
+   10. Landing — Spotify
+   11. Landing — Cierre emocional
+   12. Footer
+   13. Lluvia de personajes (estructura base)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. BASE Y LAYOUT GENERAL
+   ========================================================================== */
+
+body {
+  background-color: var(--color-crema-base);
+  color: var(--color-marron-oscuro);
+  font-family: var(--font-texto);
+  font-size: var(--texto-base);
+}
+
+/* Contenedor centrado reutilizable para limitar el ancho del
+   contenido en pantallas grandes (se usa vía clase en JS si hace
+   falta, o directamente en secciones que lo necesiten) */
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-maximo-contenido);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--padding-lateral-mobile);
+  padding-right: var(--padding-lateral-mobile);
+}
+
+/* Cada bloque de sección con clase "seccion" de la landing */
+.seccion {
+  position: relative;
+  width: 100%;
+  padding: var(--espacio-xxl) var(--padding-lateral-mobile);
+  overflow: hidden; /* contiene las nubes decorativas sin generar scroll horizontal */
+}
+
+/* Título estándar de sección (collage y spotify lo usan) */
+.seccion__titulo {
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: var(--texto-h2);
+  line-height: var(--interlineado-titulo);
+  color: var(--color-marron-oscuro);
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+
+/* ==========================================================================
+   2. COMPONENTES COMPARTIDOS
+   ========================================================================== */
+
+/* ---- Botones ---- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-titulos);
+  font-weight: 500;
+  font-size: var(--texto-base);
+  padding: var(--espacio-sm) var(--espacio-lg);
+  border-radius: var(--radio-medio);
+  transition: transform var(--duracion-rapida) var(--easing-suave),
+              box-shadow var(--duracion-rapida) var(--easing-suave),
+              background-color var(--duracion-rapida) var(--easing-suave);
+}
+
+.boton--secundario {
+  background-color: var(--color-crema-suave);
+  border: var(--borde-medio);
+  color: var(--color-marron-oscuro);
+  box-shadow: var(--sombra-suave);
+}
+
+.boton--secundario:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-hover);
+  background-color: var(--color-amarillo-suave);
+}
+
+.boton--secundario:active {
+  transform: translateY(0);
+}
+
+/* ---- Nubes decorativas de fondo ---- */
+/* Formas orgánicas suaves, muy baja opacidad, nunca en el centro del
+   contenido. La animación de flotación vive en animations.css. */
+.nubes-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-fondo-decorativo);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nube {
+  position: absolute;
+  display: block;
+  background-color: var(--color-amarillo-suave);
+  border-radius: 50%;
+  opacity: 0.35;
+  filter: blur(1px);
+  animation: flotar 9s ease-in-out infinite;
+}
+
+/* Cada nube tiene su propia forma "achatada" (elipse), tamaño y
+   posición, simulando nubes distintas con un único elemento cada una */
+.nube--1 { width: 140px; height: 60px; top: 8%;  left: -10%; animation-duration: 10s; }
+.nube--2 { width: 100px; height: 45px; top: 60%; right: -8%; animation-duration: 8s;  animation-delay: 1.5s; }
+.nube--3 { width: 80px;  height: 36px; top: 20%; right: 6%;  animation-duration: 11s; animation-delay: 0.5s; background-color: var(--color-crema-suave); }
+.nube--4 { width: 120px; height: 52px; bottom: 6%; left: 8%; animation-duration: 9s;  animation-delay: 2s;  background-color: var(--color-crema-suave); }
+
+/* ---- Separador de huellas entre secciones ---- */
+.separador-huellas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-md);
+  padding: var(--espacio-lg) 0;
+}
+
+.huella {
+  display: block;
+  width: 10px;
+  height: 14px;
+  background-color: var(--color-marron-claro);
+  border-radius: 50% 50% 45% 45%;
+  opacity: 0.55;
+}
+
+/* Cada huellita ligeramente rotada y desplazada verticalmente, para
+   que la fila no se vea como un patrón mecánico repetido */
+.huella:nth-child(1) { transform: rotate(-12deg) translateY(2px); }
+.huella:nth-child(2) { transform: rotate(6deg) translateY(-3px); }
+.huella:nth-child(3) { transform: rotate(-4deg) translateY(1px); }
+.huella:nth-child(4) { transform: rotate(10deg) translateY(-2px); }
+.huella:nth-child(5) { transform: rotate(-8deg) translateY(2px); }
+
+/* ---- Lightbox (foto ampliada del collage) ---- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-lg);
+  background-color: var(--color-overlay);
+}
+
+.lightbox__imagen {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: var(--radio-medio);
+  box-shadow: var(--sombra-hover);
+}
+
+.lightbox__cerrar {
+  position: absolute;
+  top: var(--espacio-lg);
+  right: var(--espacio-lg);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-crema-base);
+  border-radius: 50%;
+  transition: background-color var(--duracion-rapida) var(--easing-suave);
+}
+
+.lightbox__cerrar:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.lightbox__cerrar svg {
+  width: 22px;
+  height: 22px;
+}
+
+
+/* ==========================================================================
+   3. PANTALLA DE CARGA
+   ========================================================================== */
+
+/* Base compartida por las 3 pantallas de pre-experiencia (carga,
+   código, puzzle): ocupan toda la ventana y se centran */
+.pantalla {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-crema-base);
+}
+
+.pantalla-carga {
+  z-index: var(--z-pantalla-carga);
+}
+
+.pantalla-codigo {
+  z-index: var(--z-pantalla-codigo);
+}
+
+.pantalla-puzzle {
+  z-index: var(--z-pantalla-puzzle);
+}
+
+.pantalla-carga__contenido {
+  position: relative;
+  z-index: var(--z-contenido);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-md);
+  padding: var(--espacio-lg);
+  text-align: center;
+}
+
+.pantalla-carga__personaje {
+  width: 84px;
+  height: auto;
+  animation: respirar 2s ease-in-out infinite;
+}
+
+/* Si la imagen no carga (aún no la subiste), el navegador muestra un
+   espacio vacío sin ícono roto gracias a este estado — utils.js
+   además la oculta por completo por JS cuando corresponda */
+.pantalla-carga__personaje:not([src]),
+.pantalla-carga__personaje[src=""] {
+  display: none;
+}
+
+.barra-progreso {
+  width: 200px;
+  height: 6px;
+  border-radius: var(--radio-circular);
+  background-color: var(--color-beige);
+  overflow: hidden;
+}
+
+.barra-progreso__relleno {
+  height: 100%;
+  width: 0%; /* controlado dinámicamente por loading.js */
+  background-color: var(--color-amarillo-pastel);
+  border-radius: var(--radio-circular);
+  transition: width var(--duracion-media) var(--easing-suave);
+}
+
+.pantalla-carga__texto {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+  letter-spacing: 0.3px;
+}
+
+
+/* ==========================================================================
+   4. PANTALLA DE CÓDIGO
+   ========================================================================== */
+
+.pantalla-codigo__tarjeta {
+  position: relative;
+  z-index: var(--z-contenido);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-md);
+  width: 100%;
+  max-width: 340px;
+  margin: 0 var(--padding-lateral-mobile);
+  padding: var(--espacio-xl) var(--espacio-lg);
+  background-color: var(--color-blanco-calido);
+  border-radius: var(--radio-suave);
+  box-shadow: var(--sombra-suave);
+  text-align: center;
+}
+
+.pantalla-codigo__icono {
+  width: 40px;
+  height: 40px;
+  color: var(--color-marron-claro);
+}
+
+.pantalla-codigo__titulo {
+  font-family: var(--font-titulos);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: var(--interlineado-titulo);
+  color: var(--color-marron-oscuro);
+}
+
+/* Los 4 círculos indicadores del código */
+.circulos-codigo {
+  display: flex;
+  gap: var(--espacio-md);
+}
+
+.circulo-codigo {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radio-circular);
+  border: 2px solid var(--color-beige);
+  background-color: var(--color-crema-suave);
+  transition: background-color var(--duracion-rapida) var(--easing-suave),
+              border-color var(--duracion-rapida) var(--easing-suave),
+              transform var(--duracion-rapida) var(--easing-suave);
+}
+
+/* Estado "lleno": clase que codigo.js agrega/quita dinámicamente */
+.circulo-codigo--lleno {
+  background-color: var(--color-marron-oscuro);
+  border-color: var(--color-marron-oscuro);
+  animation: aparecer-circulo var(--duracion-rapida) var(--easing-suave);
+}
+
+/* Estado de error: clase temporal que codigo.js agrega a los 4
+   círculos al fallar el código */
+.circulos-codigo--error {
+  animation: shake var(--duracion-media) var(--easing-suave);
+}
+
+.circulos-codigo--error .circulo-codigo {
+  border-color: var(--color-error-suave);
+}
+
+/* Estado de éxito: brillo dorado antes de pasar al puzzle */
+.circulos-codigo--exito .circulo-codigo {
+  animation: brillo var(--duracion-media) var(--easing-suave);
+}
+
+.pantalla-codigo__tarjeta--pulso {
+  animation: aparecer var(--duracion-media) var(--easing-suave);
+}
+
+/* Input real que captura el teclado numérico nativo. Se superpone de
+   forma invisible sobre toda la tarjeta para que tocar en cualquier
+   parte de la tarjeta abra el teclado, sin mostrar un campo de texto
+   tradicional. */
+.input-codigo-oculto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.pantalla-codigo__mensaje {
+  min-height: 20px;
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+
+/* ==========================================================================
+   5. PANTALLA DE PUZZLE
+   ========================================================================== */
+
+.pantalla-puzzle__contenido {
+  position: relative;
+  z-index: var(--z-contenido);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-md);
+  width: 100%;
+  padding: var(--espacio-lg) var(--padding-lateral-mobile);
+  text-align: center;
+}
+
+.pantalla-puzzle__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+}
+
+.pantalla-puzzle__titulo {
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--color-marron-oscuro);
+}
+
+.pantalla-puzzle__subtitulo {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+.puzzle-indicadores {
+  display: flex;
+  gap: var(--espacio-md);
+}
+
+.puzzle-indicador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: var(--espacio-xs) var(--espacio-sm);
+  background-color: var(--color-blanco-calido);
+  border-radius: var(--radio-medio);
+  box-shadow: var(--sombra-suave);
+}
+
+.puzzle-indicador__numero {
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--color-marron-oscuro);
+}
+
+.puzzle-indicador__etiqueta {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-marron-medio);
+}
+
+/* Tablero: grilla de 3x3. El tamaño se define en px controlados y se
+   ajusta en responsive.css para pantallas más grandes */
+.tablero-puzzle {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  width: min(320px, 82vw);
+  height: min(320px, 82vw);
+  padding: var(--espacio-xs);
+  background-color: var(--color-beige);
+  border-radius: var(--radio-medio);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Estilo de referencia para cada pieza que genera puzzle.js. Se deja
+   definido aquí para que el módulo solo necesite aplicar la clase
+   ".pieza-puzzle" y las variables de posición/fondo correspondientes. */
+.pieza-puzzle {
+  position: relative;
+  background-color: var(--color-crema-suave);
+  background-size: 300% 300%; /* 3x3: cada pieza muestra 1/3 x 1/3 de la imagen */
+  border-radius: 6px;
+  border: 1px solid var(--color-crema-base);
+  cursor: pointer;
+  transition: transform var(--duracion-rapida) var(--easing-suave);
+}
+
+.pieza-puzzle:hover {
+  transform: scale(1.02);
+}
+
+.pieza-puzzle--vacia {
+  background: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.puzzle-mensaje-final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-md);
+  pointer-events: none;
+}
+
+.puzzle-mensaje-final p {
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--color-marron-oscuro);
+  background-color: rgba(255, 249, 236, 0.85);
+  padding: var(--espacio-sm) var(--espacio-md);
+  border-radius: var(--radio-medio);
+}
+
+
+/* ==========================================================================
+   6. LANDING — HERO
+   ========================================================================== */
+
+.landing-page {
+  width: 100%;
+}
+
+.seccion-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--espacio-xxl);
+  padding-bottom: var(--espacio-xxl);
+}
+
+.hero__personaje {
+  position: absolute;
+  z-index: var(--z-fondo-decorativo);
+  width: 90px;
+  opacity: 0.9;
+}
+
+.hero__personaje--izquierda {
+  bottom: 6%;
+  left: 4%;
+}
+
+.hero__personaje--derecha {
+  bottom: 6%;
+  right: 4%;
+}
+
+.hero__personaje:not([src]),
+.hero__personaje[src=""] {
+  display: none;
+}
+
+.seccion-hero__contenido {
+  position: relative;
+  z-index: var(--z-contenido);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-sm);
+  text-align: center;
+  max-width: var(--ancho-maximo-texto);
+  margin: 0 auto;
+}
+
+.seccion-hero__kicker {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-kicker);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-marron-medio);
+}
+
+.seccion-hero__titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-xs);
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: var(--texto-h1);
+  line-height: var(--interlineado-titulo);
+  color: var(--color-marron-oscuro);
+  letter-spacing: 0.5px;
+}
+
+.seccion-hero__separador-icono {
+  width: 22px;
+  height: 22px;
+  color: var(--color-marron-claro);
+}
+
+.seccion-hero__fecha {
+  font-family: var(--font-texto);
+  font-size: 18px;
+  color: var(--color-marron-medio);
+}
+
+.seccion-hero__mensaje {
+  font-size: var(--texto-base);
+  color: var(--color-marron-medio);
+  max-width: 320px;
+}
+
+.indicador-scroll {
+  position: absolute;
+  bottom: var(--espacio-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-marron-claro);
+  animation: rebote 2s ease-in-out infinite;
+}
+
+.indicador-scroll__huella {
+  width: 20px;
+  height: 20px;
+}
+
+
+/* ==========================================================================
+   7. LANDING — CONTADOR
+   ========================================================================== */
+
+.seccion-contador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-lg);
+  text-align: center;
+}
+
+.seccion-contador__frase {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: 21px;
+  color: var(--color-marron-oscuro);
+  max-width: var(--ancho-maximo-texto);
+}
+
+.contador-bloques {
+  display: flex;
+  gap: var(--espacio-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.contador-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 84px;
+  padding: var(--espacio-sm) var(--espacio-md);
+  background-color: var(--color-blanco-calido);
+  border-radius: var(--radio-medio);
+  box-shadow: var(--sombra-suave);
+}
+
+.contador-bloque__numero {
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  font-size: var(--texto-numero-contador);
+  color: var(--color-marron-oscuro);
+}
+
+.contador-bloque__etiqueta {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-marron-medio);
+}
+
+.contador-reloj {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: var(--espacio-xs) var(--espacio-md);
+  background-color: var(--color-crema-suave);
+  border-radius: var(--radio-medio);
+}
+
+.contador-reloj__numero {
+  font-family: var(--font-titulos);
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--color-marron-medio);
+  min-width: 28px;
+  text-align: center;
+}
+
+.contador-reloj__separador {
+  font-family: var(--font-titulos);
+  color: var(--color-marron-claro);
+}
+
+.seccion-contador__frase-final {
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+
+/* ==========================================================================
+   8. LANDING — COLLAGE
+   ========================================================================== */
+
+.seccion-collage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+}
+
+/* Masonry con columnas CSS: simple, sin JS de posicionamiento, y
+   permite alturas naturales por foto. gallery.js solo necesita
+   insertar las fotos — el flujo de columnas los acomoda solo. */
+.collage-contenedor {
+  column-count: 2;
+  column-gap: var(--espacio-sm);
+  max-width: var(--ancho-maximo-contenido);
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Estilos de referencia para las fotos que gallery.js generará.
+   Se documentan aquí las 3 variantes ya definidas en el diseño. */
+.foto-collage {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: var(--espacio-sm);
+  break-inside: avoid;
+  background-color: var(--color-blanco-calido);
+  box-shadow: var(--sombra-suave);
+  cursor: pointer;
+  transition: transform var(--duracion-media) var(--easing-suave),
+              box-shadow var(--duracion-media) var(--easing-suave);
+}
+
+.foto-collage:hover {
+  transform: rotate(0deg) scale(1.02);
+  box-shadow: var(--sombra-hover);
+}
+
+.foto-collage img {
+  width: 100%;
+  display: block;
+}
+
+/* Variante 1: Polaroid clásico — marco blanco grueso abajo */
+.foto-collage--polaroid {
+  padding: var(--espacio-xs) var(--espacio-xs) var(--espacio-lg) var(--espacio-xs);
+  border-radius: 4px;
+}
+
+/* Variante 2: cinta adhesiva — borde delgado + "washi tape" en la esquina */
+.foto-collage--cinta {
+  position: relative;
+  padding: 6px;
+  border-radius: var(--radio-pequeno);
+}
+
+.foto-collage--cinta::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 20px;
+  width: 46px;
+  height: 18px;
+  background-color: var(--color-amarillo-suave);
+  opacity: 0.75;
+  transform: rotate(-6deg);
+  border-radius: 2px;
+}
+
+/* Variante 3: borde blanco simple */
+.foto-collage--borde-simple {
+  padding: 6px;
+  border-radius: var(--radio-pequeno);
+}
+
+/* Rotaciones controladas, aplicadas vía clase modificadora que
+   gallery.js asignará según la variedad definida en data.js */
+.foto-collage--rotar-izq { transform: rotate(-3deg); }
+.foto-collage--rotar-der { transform: rotate(2.5deg); }
+.foto-collage--recta     { transform: rotate(0deg); }
+
+.foto-collage--rotar-izq:hover,
+.foto-collage--rotar-der:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+
+/* ==========================================================================
+   9. LANDING — CARTA
+   ========================================================================== */
+
+.seccion-carta {
+  position: relative;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seccion-carta__marca-agua {
+  position: absolute;
+  z-index: var(--z-fondo-decorativo);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  max-width: 420px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.seccion-carta__marca-agua:not([src]),
+.seccion-carta__marca-agua[src=""] {
+  display: none;
+}
+
+/* ---- Sobre cerrado ---- */
+.sobre {
+  position: relative;
+  z-index: var(--z-contenido);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-md);
+  width: min(280px, 78vw);
+}
+
+.sobre__cuerpo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background-color: var(--color-crema-suave);
+  border-radius: var(--radio-pequeno);
+  box-shadow: var(--sombra-suave);
+  animation: balanceo 5s ease-in-out infinite;
+}
+
+.sobre__solapa {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  background-color: var(--color-beige);
+  clip-path: polygon(0 0, 100% 0, 50% 90%);
+  transform-origin: top center;
+  border-radius: var(--radio-pequeno) var(--radio-pequeno) 0 0;
+}
+
+.sobre__sello {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-amarillo-pastel);
+  box-shadow: var(--sombra-suave);
+}
+
+.sobre__texto-ayuda {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+/* ---- Papel de la carta ---- */
+.papel-carta {
+  position: relative;
+  z-index: var(--z-contenido);
+  width: 100%;
+  max-width: var(--ancho-maximo-carta);
+  max-height: 70vh;
+  background-color: var(--color-blanco-calido);
+  border-radius: var(--radio-suave);
+  box-shadow: var(--sombra-hover);
+  padding: var(--espacio-lg) var(--espacio-md);
+}
+
+.papel-carta__scroll {
+  max-height: calc(70vh - (2 * var(--espacio-lg)));
+  overflow-y: auto;
+  /* Barra de scroll delgada y estilizada (soporte WebKit) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-beige) transparent;
+}
+
+.papel-carta__scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.papel-carta__scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-beige);
+  border-radius: var(--radio-circular);
+}
+
+.papel-carta__parrafos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-md);
+  font-family: var(--font-texto);
+  font-size: var(--texto-carta);
+  line-height: var(--interlineado-carta);
+  color: var(--color-marron-oscuro);
+}
+
+.papel-carta__firma {
+  margin-top: var(--espacio-lg);
+  font-family: var(--font-titulos);
+  font-style: italic;
+  font-size: var(--texto-base);
+  color: var(--color-marron-medio);
+  text-align: right;
+}
+
+
+/* ==========================================================================
+   10. LANDING — SPOTIFY
+   ========================================================================== */
+
+.seccion-spotify {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-xs);
+  text-align: center;
+}
+
+.seccion-spotify__frase {
+  font-family: var(--font-texto);
+  font-style: italic;
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+.spotify-nota {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: var(--color-marron-claro);
+  opacity: 0.5;
+}
+
+.spotify-nota--izquierda {
+  top: 12%;
+  left: 8%;
+}
+
+.spotify-tarjeta {
+  position: relative;
+  z-index: var(--z-contenido);
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--espacio-md);
+  padding: var(--espacio-sm);
+  background-color: var(--color-blanco-calido);
+  border: 2px solid var(--color-amarillo-pastel);
+  border-radius: 28px;
+  box-shadow: var(--sombra-suave);
+}
+
+.spotify-embed-contenedor {
+  width: 100%;
+  min-height: 152px;
+  border-radius: var(--radio-medio);
+  overflow: hidden;
+}
+
+/* El iframe que spotify.js inyecte hereda automáticamente el ancho
+   completo del contenedor */
+.spotify-embed-contenedor iframe {
+  width: 100%;
+  border: none;
+  display: block;
+}
+
+
+/* ==========================================================================
+   11. LANDING — CIERRE EMOCIONAL
+   ========================================================================== */
+
+.seccion-cierre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-xl);
+  text-align: center;
+  min-height: 80vh;
+  justify-content: center;
+}
+
+.seccion-cierre__mensaje {
+  max-width: var(--ancho-maximo-texto);
+  font-family: var(--font-texto);
+  font-size: 21px;
+  line-height: var(--interlineado-texto);
+  color: var(--color-marron-oscuro);
+}
+
+.seccion-cierre__foto {
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radio-suave);
+  box-shadow: var(--sombra-suave);
+}
+
+.seccion-cierre__foto:not([src]),
+.seccion-cierre__foto[src=""] {
+  display: none;
+}
+
+
+/* ==========================================================================
+   12. FOOTER
+   ========================================================================== */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-xl) var(--padding-lateral-mobile) var(--espacio-lg);
+  text-align: center;
+}
+
+.footer__personaje {
+  width: 48px;
+  height: auto;
+  opacity: 0.9;
+}
+
+.footer__personaje:not([src]),
+.footer__personaje[src=""] {
+  display: none;
+}
+
+.footer__mensaje {
+  font-family: var(--font-texto);
+  font-size: var(--texto-pequeno);
+  color: var(--color-marron-medio);
+}
+
+.footer__fecha {
+  font-size: 12px;
+  color: var(--color-marron-claro);
+}
+
+
+/* ==========================================================================
+   13. LLUVIA DE PERSONAJES (estructura base)
+   ==========================================================================
+   El contenedor y los items que lluvia.js generará dinámicamente. La
+   animación de caída (keyframe "caida") vive en animations.css; aquí
+   solo se define la estructura visual base para que, al activarse
+   desde JavaScript, ya tenga estilo listo.
+   ========================================================================== */
+
+.lluvia-personajes {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lluvia-personajes);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lluvia-personajes__item {
+  position: absolute;
+  top: -10%;
+  width: 48px;
+  height: auto;
+  opacity: 0.9;
+  animation: caida linear forwards;
+}

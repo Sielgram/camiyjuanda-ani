@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Para Cami</title>
+  <meta name="description" content="Un pequeño regalo digital.">
+
+  <!--
+    ==========================================================================
+    NOTA DE PERSONALIZACIÓN:
+    El título de la pestaña ("Para Cami") y la descripción se pueden
+    cambiar aquí directamente. No dependen de data.js porque son
+    metadatos del documento HTML, no contenido visible dentro del sitio.
+    ==========================================================================
+  -->
+
+  <!-- Evita que el sitio se pueda hacer zoom con doble tap accidental
+       en mobile, para que las animaciones y el layout no se rompan -->
+  <meta name="theme-color" content="#FFF9EC">
+
+  <!-- Google Fonts: Fredoka (títulos) y Lora (texto general/carta) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <!-- Hojas de estilo, en orden de dependencia:
+       1. variables  -> define el sistema de diseño
+       2. reset      -> normaliza el navegador
+       3. animations -> keyframes reutilizables
+       4. styles     -> estilos generales del sitio
+       5. responsive -> ajustes por tamaño de pantalla (siempre al final,
+                        para que sus reglas puedan sobreescribir a las
+                        anteriores cuando corresponda) -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!--
+    ==========================================================================
+    CONTENEDOR DE LA LLUVIA DE PERSONAJES
+    ==========================================================================
+    Elemento compartido y reutilizable. Se usa dos veces en el flujo:
+    1. Al terminar la pantalla de carga.
+    2. Al completar el rompecabezas (transición hacia la landing).
+
+    Vive fuera de las pantallas individuales porque se superpone a
+    ambas en distintos momentos. lluvia.js lo llena dinámicamente con
+    las imágenes de assets/characters/ cuando corresponda, y queda
+    vacío y oculto el resto del tiempo.
+    ==========================================================================
+  -->
+  <div id="lluvia-personajes" class="lluvia-personajes" aria-hidden="true"></div>
+
+
+  <!--
+    ==========================================================================
+    PANTALLA 1: CARGA
+    ==========================================================================
+    Primera pantalla que ve el usuario. Se oculta automáticamente
+    (loading.js) después de la secuencia de carga simulada.
+    ==========================================================================
+  -->
+  <section id="pantalla-carga" class="pantalla pantalla-carga" aria-label="Cargando">
+
+    <!-- Nubes decorativas de fondo (puramente visuales, no llevan info) -->
+    <div class="nubes-fondo" aria-hidden="true">
+      <span class="nube nube--1"></span>
+      <span class="nube nube--2"></span>
+      <span class="nube nube--3"></span>
+    </div>
+
+    <div class="pantalla-carga__contenido">
+
+      <!-- Imagen de personaje opcional. Si assets/characters/loading-pompompurin.png
+           no existe, este elemento se oculta automáticamente vía JS (ver
+           utils.js -> cargarImagenSegura) sin romper el layout. -->
+      <img
+        id="carga-personaje"
+        class="pantalla-carga__personaje"
+        src="assets/characters/loading-pompompurin.png"
+        alt=""
+        aria-hidden="true"
+      >
+
+      <!-- Barra de progreso estilizada (no es una <progress> nativa
+           porque el diseño necesita control visual total del relleno) -->
+      <div class="barra-progreso" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Cargando">
+        <div id="barra-progreso-relleno" class="barra-progreso__relleno"></div>
+      </div>
+
+      <!-- Texto personalizable desde data.js (textos.pantallaCarga) -->
+      <p id="texto-carga" class="pantalla-carga__texto">preparando tu sorpresa...</p>
+
+    </div>
+  </section>
+
+
+  <!--
+    ==========================================================================
+    PANTALLA 2: CÓDIGO DE ACCESO (estilo iPhone)
+    ==========================================================================
+    Cuatro círculos indicadores + un input numérico invisible que
+    captura la entrada real (truco estándar para este patrón, permite
+    usar el teclado numérico nativo del dispositivo sin mostrar un
+    campo de texto tradicional).
+    ==========================================================================
+  -->
+  <section id="pantalla-codigo" class="pantalla pantalla-codigo" hidden aria-label="Ingresa el código">
+
+    <div class="nubes-fondo" aria-hidden="true">
+      <span class="nube nube--1"></span>
+      <span class="nube nube--2"></span>
+    </div>
+
+    <div class="pantalla-codigo__tarjeta">
+
+      <!-- Ícono decorativo de llave/candado (SVG propio, inline para
+           poder controlar su color con currentColor / variables CSS) -->
+      <svg class="pantalla-codigo__icono" viewBox="0 0 48 48" aria-hidden="true">
+        <!-- Candado simple: cuerpo + arco -->
+        <rect x="12" y="22" width="24" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M17 22 V15 a7 7 0 0 1 14 0 v7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="30" r="2.5" fill="currentColor"/>
+      </svg>
+
+      <!-- Textos personalizables desde data.js (textos.pantallaCodigo) -->
+      <h1 id="titulo-codigo" class="pantalla-codigo__titulo">este recuerdo tiene una llave...</h1>
+
+      <!-- Los 4 círculos indicadores. Cada uno recibe la clase
+           "circulo-codigo--lleno" dinámicamente vía JS a medida que
+           el usuario escribe. No son inputs individuales: son
+           puramente visuales. -->
+      <div class="circulos-codigo" id="circulos-codigo" aria-hidden="true">
+        <span class="circulo-codigo" data-circulo="0"></span>
+        <span class="circulo-codigo" data-circulo="1"></span>
+        <span class="circulo-codigo" data-circulo="2"></span>
+        <span class="circulo-codigo" data-circulo="3"></span>
+      </div>
+
+      <!-- Input real, invisible pero funcional. Captura la entrada
+           numérica del teclado nativo (mobile y desktop). Se mantiene
+           siempre enfocado mientras esta pantalla está activa. -->
+      <input
+        type="tel"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="4"
+        id="input-codigo"
+        class="input-codigo-oculto"
+        aria-label="Código de cuatro dígitos"
+        autocomplete="off"
+      >
+
+      <!-- Mensaje de error/aliento. Vacío por defecto, poblado por
+           codigo.js solo cuando corresponde. Usa exclusivamente las
+           caritas definidas (:), :(, c:) — nunca emojis. -->
+      <p id="mensaje-codigo" class="pantalla-codigo__mensaje" aria-live="polite"></p>
+
+    </div>
+  </section>
+
+
+  <!--
+    ==========================================================================
+    PANTALLA 3: ROMPECABEZAS (Sliding Puzzle 3x3)
+    ==========================================================================
+    Pantalla completa, sin scroll. El tablero se genera dinámicamente
+    en puzzle.js a partir de assets/images/puzzle.jpg.
+    ==========================================================================
+  -->
+  <section id="pantalla-puzzle" class="pantalla pantalla-puzzle" hidden aria-label="Resuelve el rompecabezas">
+
+    <div class="nubes-fondo" aria-hidden="true">
+      <span class="nube nube--1"></span>
+    </div>
+
+    <div class="pantalla-puzzle__contenido">
+
+      <!-- Textos personalizables desde data.js (textos.pantallaPuzzle) -->
+      <header class="pantalla-puzzle__encabezado">
+        <h1 id="titulo-puzzle-principal" class="pantalla-puzzle__titulo">solo falta un pequeño paso c:</h1>
+        <p id="titulo-puzzle-secundario" class="pantalla-puzzle__subtitulo">arma este recuerdo...</p>
+      </header>
+
+      <!-- Indicadores de movimientos y tiempo -->
+      <div class="puzzle-indicadores">
+        <div class="puzzle-indicador">
+          <span id="puzzle-movimientos" class="puzzle-indicador__numero">0</span>
+          <span class="puzzle-indicador__etiqueta">movimientos</span>
+        </div>
+        <div class="puzzle-indicador">
+          <span id="puzzle-tiempo" class="puzzle-indicador__numero">00:00</span>
+          <span class="puzzle-indicador__etiqueta">tiempo</span>
+        </div>
+      </div>
+
+      <!-- Tablero del rompecabezas. Las piezas (9 divs: 8 con imagen
+           + 1 vacío) se generan dinámicamente en puzzle.js -->
+      <div id="tablero-puzzle" class="tablero-puzzle" role="group" aria-label="Tablero del rompecabezas deslizante"></div>
+
+      <!-- Capa de finalización: oculta hasta que el puzzle se resuelve.
+           Contiene el mensaje "Lo lograste :)" que aparece superpuesto
+           a la imagen completa durante la secuencia cinematográfica. -->
+      <div id="puzzle-mensaje-final" class="puzzle-mensaje-final" hidden>
+        <p id="puzzle-texto-final">Lo lograste :)</p>
+      </div>
+
+      <!-- Botón para volver a mezclar el tablero -->
+      <button id="boton-mezclar" class="boton boton--secundario" type="button">
+        mezclar
+      </button>
+
+    </div>
+
+    <!-- Audio de finalización. Precargado pero silencioso hasta que
+         puzzle.js dispare la reproducción una única vez. Si el archivo
+         no existe todavía, el navegador simplemente no reproduce nada
+         (manejado con try/catch en JS, no rompe el flujo). -->
+    <audio id="audio-puzzle-completo" src="assets/audio/puzzle-complete.mp3" preload="auto"></audio>
+
+  </section>
+
+
+  <!--
+    ==========================================================================
+    LANDING PAGE
+    ==========================================================================
+    Permanece oculta (hidden) hasta que se completa el rompecabezas.
+    main.js la revela como parte de la secuencia cinematográfica final.
+    Contiene las 6 secciones definidas en el diseño + el footer.
+    ==========================================================================
+  -->
+  <main id="landing-page" class="landing-page" hidden>
+
+    <!-- ======================================================================
+         SECCIÓN 1: ENCABEZADO (HERO)
+         ====================================================================== -->
+    <section id="seccion-hero" class="seccion seccion-hero" aria-label="Bienvenida">
+
+      <div class="nubes-fondo" aria-hidden="true">
+        <span class="nube nube--1"></span>
+        <span class="nube nube--2"></span>
+        <span class="nube nube--3"></span>
+        <span class="nube nube--4"></span>
+      </div>
+
+      <!-- Imágenes de personajes opcionales a los costados del hero -->
+      <img id="hero-personaje-izquierda" class="hero__personaje hero__personaje--izquierda"
+           src="assets/characters/hero-pompompurin.png" alt="" aria-hidden="true">
+      <img id="hero-personaje-derecha" class="hero__personaje hero__personaje--derecha"
+           src="assets/characters/hero-macaroon.png" alt="" aria-hidden="true">
+
+      <div class="seccion-hero__contenido">
+        <p id="hero-kicker" class="seccion-hero__kicker">dos años juntitos</p>
+        <h1 id="hero-titulo" class="seccion-hero__titulo">
+          <span id="hero-nombre-1">Nombre 1</span>
+          <svg class="seccion-hero__separador-icono" viewBox="0 0 24 24" aria-hidden="true">
+            <!-- Dos huellitas pequeñas como separador entre nombres -->
+            <circle cx="8" cy="10" r="2" fill="currentColor"/>
+            <circle cx="16" cy="14" r="2" fill="currentColor"/>
+          </svg>
+          <span id="hero-nombre-2">Nombre 2</span>
+        </h1>
+        <p id="hero-fecha" class="seccion-hero__fecha">13 de septiembre</p>
+        <p id="hero-mensaje" class="seccion-hero__mensaje">Bienvenida a este rinconcito hecho para ti.</p>
+      </div>
+
+      <!-- Indicador de scroll: huellita que rebota suavemente -->
+      <div class="indicador-scroll" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="indicador-scroll__huella">
+          <ellipse cx="12" cy="8" rx="3" ry="4" fill="currentColor"/>
+          <ellipse cx="7" cy="15" rx="2.2" ry="3" fill="currentColor"/>
+          <ellipse cx="17" cy="15" rx="2.2" ry="3" fill="currentColor"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Separador decorativo de huellas entre secciones (reutilizable) -->
+    <div class="separador-huellas" aria-hidden="true">
+      <span class="huella"></span><span class="huella"></span><span class="huella"></span>
+      <span class="huella"></span><span class="huella"></span>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓN 2: CONTADOR (con frase humanizada como título)
+         ====================================================================== -->
+    <section id="seccion-contador" class="seccion seccion-contador" aria-label="Tiempo juntos">
+
+      <p id="contador-frase" class="seccion-contador__frase">todo este tiempo juntos :)</p>
+
+      <div class="contador-bloques">
+        <div class="contador-bloque">
+          <span id="contador-anios" class="contador-bloque__numero">0</span>
+          <span class="contador-bloque__etiqueta">años</span>
+        </div>
+        <div class="contador-bloque">
+          <span id="contador-meses" class="contador-bloque__numero">0</span>
+          <span class="contador-bloque__etiqueta">meses</span>
+        </div>
+        <div class="contador-bloque">
+          <span id="contador-dias" class="contador-bloque__numero">0</span>
+          <span class="contador-bloque__etiqueta">días</span>
+        </div>
+      </div>
+
+      <!-- Sub-contador de horas:minutos:segundos, formato reloj -->
+      <div class="contador-reloj" aria-label="Horas, minutos y segundos">
+        <span id="contador-horas" class="contador-reloj__numero">00</span>
+        <span class="contador-reloj__separador">:</span>
+        <span id="contador-minutos" class="contador-reloj__numero">00</span>
+        <span class="contador-reloj__separador">:</span>
+        <span id="contador-segundos" class="contador-reloj__numero">00</span>
+      </div>
+
+      <p id="contador-frase-final" class="seccion-contador__frase-final">y contando...</p>
+    </section>
+
+    <div class="separador-huellas" aria-hidden="true">
+      <span class="huella"></span><span class="huella"></span><span class="huella"></span>
+      <span class="huella"></span><span class="huella"></span>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓN 3: COLLAGE (álbum de recuerdos)
+         ====================================================================== -->
+    <section id="seccion-collage" class="seccion seccion-collage" aria-label="Nuestros recuerdos">
+      <h2 id="collage-titulo" class="seccion__titulo">nuestros recuerdos</h2>
+
+      <!-- El contenido (fotos) se genera dinámicamente en gallery.js
+           a partir del arreglo data.js -> galeria. Cada foto recibe
+           su estilo (polaroid / cinta / borde-blanco) también desde
+           data.js. -->
+      <div id="collage-contenedor" class="collage-contenedor"></div>
+    </section>
+
+    <!-- Lightbox para ver las fotos ampliadas (compartido por collage
+         y por cualquier otra imagen clicleable del sitio) -->
+    <div id="lightbox" class="lightbox" hidden aria-hidden="true">
+      <button id="lightbox-cerrar" class="lightbox__cerrar" type="button" aria-label="Cerrar imagen">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <img id="lightbox-imagen" class="lightbox__imagen" src="" alt="">
+    </div>
+
+    <div class="separador-huellas" aria-hidden="true">
+      <span class="huella"></span><span class="huella"></span><span class="huella"></span>
+      <span class="huella"></span><span class="huella"></span>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓN 4: LA CARTA (sobre animado)
+         ====================================================================== -->
+    <section id="seccion-carta" class="seccion seccion-carta" aria-label="Una carta para ti">
+
+      <!-- Marca de agua de fondo (opcional): ilustración de ambas
+           mascotas juntas, muy sutil, detrás del papel -->
+      <img id="carta-personaje-fondo" class="seccion-carta__marca-agua"
+           src="assets/characters/letter-pompompurin.png" alt="" aria-hidden="true">
+
+      <!-- Estado 1: el sobre cerrado. Es un botón real (no un div)
+           porque es interactivo: al tocarlo, comienza la secuencia
+           de apertura. -->
+      <button id="sobre-carta" class="sobre" type="button" aria-label="Abrir la carta">
+        <span class="sobre__solapa" aria-hidden="true"></span>
+        <span class="sobre__cuerpo" aria-hidden="true">
+          <span class="sobre__sello" aria-hidden="true"></span>
+        </span>
+        <span id="sobre-texto-ayuda" class="sobre__texto-ayuda">toca para abrirrr</span>
+      </button>
+
+      <!-- Estado 2: el papel con la carta. Oculto hasta la animación
+           de apertura. carta.js controla la secuencia completa
+           (sobre -> papel emerge -> pausa -> párrafos aparecen). -->
+      <article id="papel-carta" class="papel-carta" hidden>
+        <!-- Los párrafos se insertan dinámicamente desde data.js
+             (textos.carta), para permitir cualquier longitud de texto
+             sin tocar el HTML. El contenedor interno permite scroll
+             propio si el texto excede la altura máxima del papel. -->
+        <div id="papel-carta-scroll" class="papel-carta__scroll">
+          <div id="papel-carta-parrafos" class="papel-carta__parrafos"></div>
+          <p id="papel-carta-firma" class="papel-carta__firma"></p>
+        </div>
+      </article>
+    </section>
+
+    <div class="separador-huellas" aria-hidden="true">
+      <span class="huella"></span><span class="huella"></span><span class="huella"></span>
+      <span class="huella"></span><span class="huella"></span>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓN 5: SPOTIFY
+         ====================================================================== -->
+    <section id="seccion-spotify" class="seccion seccion-spotify" aria-label="Nuestra canción">
+      <p id="spotify-frase" class="seccion-spotify__frase">una cancioncita</p>
+      <h2 id="spotify-titulo" class="seccion__titulo">que siempre me recuerda a tí</h2>
+
+      <!-- Notas musicales decorativas -->
+      <svg class="spotify-nota spotify-nota--izquierda" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6" cy="18" r="3" fill="currentColor"/>
+        <circle cx="18" cy="16" r="3" fill="currentColor"/>
+      </svg>
+
+      <div class="spotify-tarjeta">
+        <!-- El iframe se inyecta dinámicamente en spotify.js a partir
+             del enlace/ID definido en data.js -> spotify. Se deja este
+             contenedor vacío para no depender de un enlace fijo en el HTML. -->
+        <div id="spotify-embed-contenedor" class="spotify-embed-contenedor"></div>
+      </div>
+    </section>
+
+    <div class="separador-huellas" aria-hidden="true">
+      <span class="huella"></span><span class="huella"></span><span class="huella"></span>
+      <span class="huella"></span><span class="huella"></span>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓN 6: CIERRE EMOCIONAL
+         ====================================================================== -->
+    <section id="seccion-cierre" class="seccion seccion-cierre" aria-label="Despedida">
+      <p id="cierre-mensaje" class="seccion-cierre__mensaje">
+        Gracias por abrir este pequeño regalito.
+        Espero que cada vez que vuelvas aquí recuerdes lo mucho que significas para mí bonita :)
+      </p>
+
+      <!-- Fotografía protagonista final, exclusiva (no repetida del
+           collage). Definida en data.js -> fotoCierre -->
+      <img id="cierre-foto" class="seccion-cierre__foto" src="" alt="Nuestra foto">
+    </section>
+
+    <!-- ======================================================================
+         FOOTER
+         ====================================================================== -->
+    <footer id="footer" class="footer">
+      <img id="footer-personaje" class="footer__personaje"
+           src="assets/characters/footer-pompompurin.png" alt="" aria-hidden="true">
+      <p id="footer-mensaje" class="footer__mensaje">Hecho con mucho cariño para mi esposa c:</p>
+      <p id="footer-fecha" class="footer__fecha">13 de septiembre</p>
+    </footer>
+
+  </main>
+
+
+  <!--
+    ==========================================================================
+    SCRIPTS
+    ==========================================================================
+    Se cargan como módulos ES6 (type="module"), lo que permite usar
+    import/export entre archivos. Solo se incluye main.js aquí: es el
+    único punto de entrada, y él mismo importa todo lo demás.
+
+    "defer" no es necesario junto con type="module" porque los módulos
+    ya se difieren automáticamente por el navegador.
+    ==========================================================================
+  -->
+  <script type="module" src="js/main.js"></script>
+
+</body>
+</html>

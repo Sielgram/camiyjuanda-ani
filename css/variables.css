@@ -1,0 +1,188 @@
+/* ==========================================================================
+   VARIABLES.CSS
+   ==========================================================================
+   Este archivo es el "panel de control" de todo el sitio.
+
+   Aquí viven TODOS los colores, tipografías, espaciados, sombras y bordes
+   que se usan en el proyecto. Si en algún momento quieres cambiar la
+   paleta completa, o ajustar un tono, este es el único archivo que
+   necesitas tocar — el resto del CSS solo "lee" estas variables.
+
+   No contiene ningún estilo aplicado directamente a elementos, solo
+   definiciones (custom properties / variables CSS).
+   ========================================================================== */
+
+:root {
+
+  /* ------------------------------------------------------------------------
+     1. PALETA DE COLORES
+     ------------------------------------------------------------------------
+     Inspirada en Pompompurin: crema, amarillo pastel, beige y marrón claro.
+     No se usan negros ni blancos puros en ningún lugar del sitio para
+     mantener siempre una sensación cálida.
+     -------------------------------------------------------------------- */
+
+  /* Fondos */
+  --color-crema-base: #FFF9EC;      /* Fondo general de todo el sitio */
+  --color-crema-suave: #FFF3DC;     /* Fondos de tarjetas, sobre, inputs */
+  --color-blanco-calido: #FFFDF7;   /* Papel de la carta, tarjetas elevadas */
+
+  /* Acentos */
+  --color-amarillo-pastel: #FCE29B; /* Botones, resplandor, acentos principales */
+  --color-amarillo-suave: #FBEFC7;  /* Fondos secundarios, estados hover */
+
+  /* Neutros cálidos */
+  --color-beige: #EDE0C8;           /* Bordes, separadores, sombras suaves */
+  --color-marron-claro: #C9A876;    /* Íconos, líneas decorativas, huellitas */
+  --color-marron-medio: #A9865A;    /* Texto secundario, subtítulos */
+  --color-marron-oscuro: #5C4630;   /* Texto principal, títulos */
+
+  /* Estados (siempre en tonos cálidos, nunca rojo/verde puros) */
+  --color-error-suave: #E8C4B8;     /* Feedback de error (código incorrecto) */
+  --color-exito-suave: #FCE29B;     /* Feedback de éxito (reutiliza el amarillo) */
+
+  /* Overlay para el lightbox de fotos (marrón oscuro, no negro) */
+  --color-overlay: rgba(92, 70, 48, 0.85);
+
+
+  /* ------------------------------------------------------------------------
+     2. TIPOGRAFÍAS
+     ------------------------------------------------------------------------
+     - Fredoka: títulos, números del contador, botones (voz "tierna")
+     - Lora: texto general, la carta, mensajes (voz "cálida/elegante")
+
+     Ambas se cargan como Google Fonts en el <head> del index.html.
+     Se incluyen alternativas del sistema por si la fuente tarda en cargar
+     o falla la conexión.
+     -------------------------------------------------------------------- */
+
+  --font-titulos: 'Fredoka', 'Trebuchet MS', sans-serif;
+  --font-texto: 'Lora', Georgia, serif;
+
+  /* Tamaños de fuente — pensados MOBILE FIRST (base = celular) */
+  --texto-h1: 32px;           /* Título hero en mobile */
+  --texto-h1-desktop: 48px;   /* Título hero en desktop */
+
+  --texto-h2: 26px;           /* Títulos de sección en mobile */
+  --texto-h2-desktop: 34px;   /* Títulos de sección en desktop */
+
+  --texto-carta: 18px;        /* Texto de la carta (un poco menor en mobile) */
+  --texto-carta-desktop: 19px;
+
+  --texto-base: 16px;         /* Texto general */
+  --texto-pequeno: 14px;      /* Etiquetas, textos secundarios */
+  --texto-kicker: 15px;       /* Texto pequeño superior tipo "dos años juntos" */
+
+  --texto-numero-contador: 32px;          /* Números del contador en mobile */
+  --texto-numero-contador-desktop: 40px;  /* Números del contador en desktop */
+
+  /* Altura de línea (line-height) */
+  --interlineado-carta: 1.9;   /* La carta necesita mucho aire para sentirse pausada */
+  --interlineado-texto: 1.7;   /* Texto general */
+  --interlineado-titulo: 1.2;  /* Títulos, más compacto */
+
+
+  /* ------------------------------------------------------------------------
+     3. ESPACIADOS
+     ------------------------------------------------------------------------
+     Escala base de 8px. Usar siempre estas variables en vez de valores
+     sueltos, para mantener consistencia en todo el sitio.
+     -------------------------------------------------------------------- */
+
+  --espacio-xs: 8px;
+  --espacio-sm: 16px;
+  --espacio-md: 24px;
+  --espacio-lg: 40px;
+  --espacio-xl: 64px;
+  --espacio-xxl: 96px;
+
+  /* Separación entre secciones de la landing page (mobile) */
+  --espacio-entre-secciones: var(--espacio-xxl);
+
+
+  /* ------------------------------------------------------------------------
+     4. SOMBRAS
+     ------------------------------------------------------------------------
+     Siempre tintadas de marrón cálido a baja opacidad. Nunca sombras
+     grises o negras duras — deben sentirse como luz dorada suave.
+     -------------------------------------------------------------------- */
+
+  --sombra-suave: 0 4px 20px rgba(140, 110, 70, 0.12);
+  --sombra-hover: 0 8px 30px rgba(140, 110, 70, 0.18);
+  --sombra-tarjeta-flotante: 0 6px 24px rgba(140, 110, 70, 0.15);
+
+
+  /* ------------------------------------------------------------------------
+     5. BORDES Y FORMAS
+     ------------------------------------------------------------------------
+     Todo redondeado y orgánico. Nada de esquinas rectas en elementos
+     interactivos.
+     -------------------------------------------------------------------- */
+
+  --radio-suave: 24px;         /* Tarjetas grandes, el papel de la carta */
+  --radio-medio: 16px;         /* Botones, tarjetas medianas */
+  --radio-pequeno: 12px;       /* Elementos pequeños (chips, inputs) */
+  --radio-circular: 50%;       /* Círculos del código, huellitas, íconos */
+
+  --borde-suave: 1px solid var(--color-beige);
+  --borde-medio: 2px solid var(--color-beige);
+
+
+  /* ------------------------------------------------------------------------
+     6. TRANSICIONES Y ANIMACIÓN
+     ------------------------------------------------------------------------
+     Una única curva de easing para todo el sitio, así todas las
+     animaciones "se sienten" parte del mismo lenguaje visual.
+     -------------------------------------------------------------------- */
+
+  --easing-suave: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Duraciones estándar reutilizables */
+  --duracion-rapida: 200ms;
+  --duracion-media: 400ms;
+  --duracion-lenta: 700ms;
+  --duracion-muy-lenta: 1200ms;
+
+
+  /* ------------------------------------------------------------------------
+     7. CAPAS (z-index)
+     ------------------------------------------------------------------------
+     Centralizamos los valores de z-index para evitar conflictos entre
+     pantallas superpuestas (carga, código, puzzle, lightbox, etc).
+     -------------------------------------------------------------------- */
+
+  --z-fondo-decorativo: 1;
+  --z-contenido: 10;
+  --z-lightbox: 100;
+  --z-pantalla-carga: 200;
+  --z-pantalla-codigo: 190;
+  --z-pantalla-puzzle: 180;
+  --z-lluvia-personajes: 210;
+
+
+  /* ------------------------------------------------------------------------
+     8. CONTENEDOR Y LAYOUT
+     ------------------------------------------------------------------------
+     -------------------------------------------------------------------- */
+
+  --ancho-maximo-contenido: 1100px;  /* Ancho máximo del contenido en desktop */
+  --ancho-maximo-carta: 640px;       /* Ancho máximo del papel de la carta */
+  --ancho-maximo-texto: 680px;       /* Ancho máximo de bloques de texto largo */
+
+  --padding-lateral-mobile: 20px;    /* Margen lateral en mobile */
+  --padding-lateral-desktop: 48px;   /* Margen lateral en desktop */
+
+}
+
+/* ==========================================================================
+   NOTA SOBRE BREAKPOINTS:
+   Los breakpoints (--breakpoint-tablet, --breakpoint-desktop) NO se
+   definen aquí porque las variables CSS no pueden usarse dentro de
+   media queries (limitación del propio CSS). Los valores de breakpoint
+   se definen como comentario de referencia y se usan directamente como
+   números en responsive.css:
+
+   - Mobile (base, sin media query): 320px - 599px
+   - Tablet: min-width: 600px
+   - Desktop: min-width: 1024px
+   ========================================================================== */

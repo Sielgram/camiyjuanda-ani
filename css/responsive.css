@@ -1,0 +1,215 @@
+@charset "UTF-8";
+/* ==========================================================================
+   RESPONSIVE.CSS
+   ==========================================================================
+   El sitio se construye MOBILE FIRST: todo el CSS de styles.css ya
+   está pensado primero para celular. Este archivo NO es una "versión
+   adaptada" para pantallas grandes — ajusta proporciones, tamaños de
+   fuente y disposición para aprovechar mejor el espacio disponible,
+   manteniendo siempre la misma experiencia emocional.
+
+   Breakpoints del proyecto:
+   - Mobile (base en styles.css, sin media query): 320px - 599px
+   - Tablet:  min-width: 600px
+   - Desktop: min-width: 1024px
+
+   Se evita cualquier posibilidad de scroll horizontal accidental en
+   todos los tamaños (ver overflow-x: hidden en reset.css a nivel
+   body, más los anchos en % y max-width usados en styles.css).
+   ========================================================================== */
+
+
+/* ==========================================================================
+   TABLET — a partir de 600px
+   ========================================================================== */
+@media (min-width: 600px) {
+
+  /* ---- Layout general ---- */
+  .contenedor,
+  .seccion {
+    padding-left: var(--padding-lateral-desktop);
+    padding-right: var(--padding-lateral-desktop);
+  }
+
+  /* ---- Pantalla de código: tarjeta un poco más amplia ---- */
+  .pantalla-codigo__tarjeta {
+    max-width: 380px;
+    padding: var(--espacio-xl) var(--espacio-xl);
+  }
+
+  /* ---- Pantalla de puzzle: tablero más grande ---- */
+  .tablero-puzzle {
+    width: min(400px, 70vw);
+    height: min(400px, 70vw);
+  }
+
+  /* ---- Hero: tipografía intermedia ---- */
+  .seccion-hero__titulo {
+    font-size: 40px;
+  }
+
+  .seccion-hero__mensaje {
+    max-width: 420px;
+  }
+
+  .hero__personaje {
+    width: 120px;
+  }
+
+  /* ---- Contador: bloques más espaciosos ---- */
+  .contador-bloque {
+    min-width: 100px;
+    padding: var(--espacio-md) var(--espacio-lg);
+  }
+
+  .contador-bloque__numero {
+    font-size: 36px;
+  }
+
+  .seccion-contador__frase {
+    font-size: 24px;
+  }
+
+  /* ---- Collage: pasa de 2 a 3 columnas ---- */
+  .collage-contenedor {
+    column-count: 3;
+    column-gap: var(--espacio-md);
+  }
+
+  .foto-collage {
+    margin-bottom: var(--espacio-md);
+  }
+
+  /* ---- Carta: papel con más aire ---- */
+  .papel-carta {
+    padding: var(--espacio-xl) var(--espacio-xl);
+  }
+
+  /* ---- Cierre: mensaje un poco más grande ---- */
+  .seccion-cierre__mensaje {
+    font-size: 23px;
+  }
+}
+
+
+/* ==========================================================================
+   DESKTOP — a partir de 1024px
+   ========================================================================== */
+@media (min-width: 1024px) {
+
+  /* ---- Tipografía de títulos a su tamaño máximo definido en
+     variables.css (--texto-h1-desktop, --texto-h2-desktop) ---- */
+  .seccion-hero__titulo {
+    font-size: var(--texto-h1-desktop);
+  }
+
+  .seccion__titulo {
+    font-size: var(--texto-h2-desktop);
+  }
+
+  .papel-carta__parrafos {
+    font-size: var(--texto-carta-desktop);
+  }
+
+  .contador-bloque__numero {
+    font-size: var(--texto-numero-contador-desktop);
+  }
+
+  /* ---- Layout general: se aprovecha el espacio extra con más aire
+     entre secciones, no solo elementos más grandes ---- */
+  .seccion {
+    padding-top: var(--espacio-xxl);
+    padding-bottom: var(--espacio-xxl);
+  }
+
+  .separador-huellas {
+    padding: var(--espacio-xl) 0;
+  }
+
+  /* ---- Pantalla de puzzle: tablero a tamaño fijo cómodo ---- */
+  .tablero-puzzle {
+    width: 440px;
+    height: 440px;
+  }
+
+  .pantalla-puzzle__titulo {
+    font-size: 26px;
+  }
+
+  /* ---- Hero: personajes más presentes a los costados, ahora que
+     hay espacio de sobra para que no compitan con el texto ---- */
+  .hero__personaje {
+    width: 160px;
+  }
+
+  .hero__personaje--izquierda {
+    left: 8%;
+  }
+
+  .hero__personaje--derecha {
+    right: 8%;
+  }
+
+  /* ---- Contador: reloj de horas/minutos/segundos más prominente ---- */
+  .contador-reloj__numero {
+    font-size: 24px;
+  }
+
+  /* ---- Collage: hasta 4 columnas, con más ancho máximo de
+     contenedor para que el mosaico respire mejor ---- */
+  .collage-contenedor {
+    column-count: 4;
+  }
+
+  /* ---- Carta: papel un poco más ancho, sigue centrado ---- */
+  .papel-carta {
+    max-width: 720px;
+  }
+
+  /* ---- Spotify: tarjeta un poco más ancha ---- */
+  .spotify-tarjeta {
+    max-width: 480px;
+  }
+
+  /* ---- Cierre: foto protagonista con más espacio máximo ---- */
+  .seccion-cierre__foto {
+    max-width: 620px;
+  }
+
+  .seccion-cierre__mensaje {
+    font-size: 24px;
+  }
+}
+
+
+/* ==========================================================================
+   PANTALLAS MUY PEQUEÑAS — hasta 359px (celulares muy angostos)
+   ==========================================================================
+   Ajuste defensivo adicional, no un breakpoint "hacia arriba" sino
+   una reducción de seguridad para evitar cualquier desbordamiento en
+   los dispositivos más angostos del mercado.
+   ========================================================================== */
+@media (max-width: 359px) {
+
+  .seccion-hero__titulo {
+    font-size: 28px;
+  }
+
+  .contador-bloques {
+    gap: var(--espacio-xs);
+  }
+
+  .contador-bloque {
+    min-width: 72px;
+    padding: var(--espacio-xs) var(--espacio-sm);
+  }
+
+  .tablero-puzzle {
+    width: 88vw;
+    height: 88vw;
+  }
+
+  .puzzle-indicador {
+    min-width: 64px;
+  }
+}

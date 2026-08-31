@@ -1,0 +1,209 @@
+@charset "UTF-8";
+/* ==========================================================================
+   ANIMATIONS.CSS
+   ==========================================================================
+   Todos los @keyframes reutilizables del sitio. Las clases que los
+   aplican viven en styles.css (junto al componente correspondiente);
+   aquí solo se definen los movimientos en sí, para no repetir
+   declaraciones de animación en distintos lugares.
+
+   Todas las animaciones respetan el principio de "nada exagerado":
+   duraciones largas, easing suave, desplazamientos cortos.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   FLOTAR
+   --------------------------------------------------------------------------
+   Usada por: .nube (nubes de fondo en todas las pantallas)
+   Movimiento vertical mínimo y lentísimo, para que las nubes se
+   sientan vivas sin llamar la atención sobre sí mismas.
+   -------------------------------------------------------------------- */
+@keyframes flotar {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  50% {
+    transform: translateY(-10px) translateX(6px);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   APARECER
+   --------------------------------------------------------------------------
+   Usada por: elementos que se revelan con fade + slide-up genérico
+   (secciones de la landing al hacer scroll, tarjeta del código al
+   validar, etc). Esta es la animación "base" de todo el sitio.
+   -------------------------------------------------------------------- */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Variante sin desplazamiento, solo para cuando el movimiento no es
+   deseable (ej. pulso de la tarjeta del código al acertar) */
+@keyframes aparecer-circulo {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   TICK
+   --------------------------------------------------------------------------
+   Usada por: números que cambian en vivo (contador de tiempo juntos,
+   temporizador del puzzle). Da sensación de "vida" al actualizarse.
+   Se aplica agregando esta animación como clase temporal cada vez
+   que JS actualiza el número (ver countdown.js / puzzle.js).
+   -------------------------------------------------------------------- */
+@keyframes tick {
+  0% {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   SHAKE
+   --------------------------------------------------------------------------
+   Usada por: los 4 círculos del código cuando la combinación
+   ingresada es incorrecta. Movimiento horizontal breve y sutil —
+   nunca agresivo, apenas perceptible pero suficiente como feedback.
+   -------------------------------------------------------------------- */
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   BRILLO
+   --------------------------------------------------------------------------
+   Usada por: los 4 círculos del código al acertar, y la imagen del
+   puzzle al completarse. Un pulso dorado suave, no un parpadeo brusco.
+   -------------------------------------------------------------------- */
+@keyframes brillo {
+  0% {
+    box-shadow: 0 0 0 rgba(252, 226, 155, 0);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px rgba(252, 226, 155, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(252, 226, 155, 0);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   CAÍDA
+   --------------------------------------------------------------------------
+   Usada por: .lluvia-personajes__item (lluvia de Pompompurin y
+   Macaroon). Queda preparada aquí para que lluvia.js solo necesite
+   crear los elementos, asignar una duración/retraso aleatorios por
+   inline style, y esta animación se encargue del movimiento.
+
+   Cae desde arriba del viewport hasta abajo, con una leve oscilación
+   lateral (como una hoja) y una rotación lenta — nunca una caída
+   recta y mecánica.
+   -------------------------------------------------------------------- */
+@keyframes caida {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(-10deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(8deg);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110vh) translateX(-10px) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   REBOTE
+   --------------------------------------------------------------------------
+   Usada por: .indicador-scroll (la huellita que invita a hacer
+   scroll en el Hero). Rebote vertical suave y continuo.
+   -------------------------------------------------------------------- */
+@keyframes rebote {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(8px);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   RESPIRAR
+   --------------------------------------------------------------------------
+   Usada por: .pantalla-carga__personaje (el personaje de la pantalla
+   de carga). Escala mínima en loop, como si estuviera respirando
+   mientras espera.
+   -------------------------------------------------------------------- */
+@keyframes respirar {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   BALANCEO
+   --------------------------------------------------------------------------
+   Usada por: .sobre__cuerpo (el sobre cerrado en la sección de la
+   carta), mientras espera a que el usuario lo toque. Rotación
+   mínima, apenas perceptible, para invitar a la interacción.
+   -------------------------------------------------------------------- */
+@keyframes balanceo {
+  0%, 100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+}
